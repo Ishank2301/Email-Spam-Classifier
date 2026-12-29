@@ -1,56 +1,14 @@
-import pickle
-import pandas as pd
 import streamlit as st
-import numpy as np
-import nltk
-from nltk.corpus import stopwords
-from nltk.stem.porter import PorterStemmer
+from classifier import score
 
-ps = PorterStemmer
-
-
-def transform_text(text):
-    text = text.lower()
-    text = nltk.word_tokenize(text)
-
-    y = []
-    for i in text:
-        if i.isalnum():
-            y.append(i)
-
-    text = y[:]
-    y.clear()
-
-    for i in text:
-        if i not in stopwords.words("english") and i not in string.punctuation:
-            y.append(i)
-
-    text = y[:]
-    y.clear()
-
-    for i in text:
-        y.append(ps.stem(i))
-
-    return " ".join(y)
-
-
-tfidf = pickle.load(open("model/vectorizer.pkl", "rb"))
-model = pickle.load(open("model/model.pkl", "rb"))
-
-st.title("Email/SMS Spam Classifier")
-input_sms = st.text_area("enter the SMS/Email")
-
-
-if st.button("Predict"):
-    # 1 Preprocess
-    transformed_sms = transform_text(input_sms)
-    # Vectorize:
-    vector_input = tfidf.transform([transformed_sms])
-
-    #  3. Predict
-    result = model.predict(vector_input)[0]
-    # 4. Display:
-    if result == 1:
-        st.header("Spam")
+st.title("SMS spam classifier")
+st.caption("For short English messages. Use examples without personal details.")
+message = st.text_area("Message", max_chars=4000)
+if st.button("Classify"):
+    value = score(message)
+    if value is None:
+        st.warning("Enter a message with more recognizable English words.")
     else:
-        st.header("Not Spam")
+        st.subheader("Likely spam" if value >= .5 else "Likely regular message")
+        st.write(f"Spam model score {value:.1%}")
+        st.caption("The model can make mistakes, especially on new scams and longer emails.")
