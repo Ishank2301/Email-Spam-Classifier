@@ -18,7 +18,7 @@ For hosting, build `Dockerfile.service` and mount a writable persistent volume a
 
 The previous Pages link below serves the static version. It is separate from the server build.
 
-**[Static version](https://ishank2301.github.io/Email-Spam-Classifier/)**
+**Local offline edition**
 
 The browser and Streamlit clients evaluate the same TF-IDF logistic regression model. It targets short English SMS messages. Long emails, newer scams, and messages in other languages can produce misleading results. The score measures the model output and does not establish whether a message is safe.
 
