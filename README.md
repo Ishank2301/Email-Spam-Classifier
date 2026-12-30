@@ -1,6 +1,12 @@
 # SMS spam classifier
 
-## Server deployment
+**[Live application](https://ishank-sms-classifier.vercel.app/)** · [Database health](https://ishank-sms-classifier.vercel.app/api/health)
+
+The production client calls FastAPI on its own HTTPS origin. It reads the indexed trained model from an immutable SQLite database. The hosted release stores no submissions or predictions. Refresh the database by rebuilding the release when the source changes. No environment credentials are needed.
+
+Install `requirements-api.txt`, run `python prepare_release.py ../server-release` with a new destination, then run `python -m uvicorn main:app` from that directory to preview. Deploy only that directory to the existing Vercel project. The database, client and API ship together.
+
+## Self-hosted service
 
 The Python classifier receives the entered message. Use fictional text only. SQLite stores daily totals for up to 31 days. It does not store individual requests or responses.
 
@@ -12,7 +18,7 @@ For hosting, build `Dockerfile.service` and mount a writable persistent volume a
 
 The previous Pages link below serves the static version. It is separate from the server build.
 
-**[Live Demo](https://ishank2301.github.io/Email-Spam-Classifier/)**
+**[Static version](https://ishank2301.github.io/Email-Spam-Classifier/)**
 
 The browser and Streamlit clients evaluate the same TF-IDF logistic regression model. It targets short English SMS messages. Long emails, newer scams, and messages in other languages can produce misleading results. The score measures the model output and does not establish whether a message is safe.
 
