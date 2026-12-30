@@ -1,6 +1,6 @@
 # SMS spam classifier
 
-**[Live application](https://ishank-sms-classifier.vercel.app/)** · [Database health](https://ishank-sms-classifier.vercel.app/api/health)
+**[Live Demo](https://ishank-sms-classifier.vercel.app/)** · [Database health](https://ishank-sms-classifier.vercel.app/api/health)
 
 The production client calls FastAPI on its own HTTPS origin. It reads the indexed trained model from an immutable SQLite database. The hosted release stores no submissions or predictions. Refresh the database by rebuilding the release when the source changes. No environment credentials are needed.
 
