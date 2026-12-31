@@ -9,11 +9,19 @@ from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.responses import FileResponse
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ConfigDict
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 
 ROOT = Path(__file__).resolve().parent
 DB = Path(os.environ.get("APP_DB", ROOT / "application.sqlite3"))
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+
+
+@app.exception_handler(RequestValidationError)
+async def invalid_payload(request, error):
+    # Framework validation details can include a complete copy of the input.
+    return JSONResponse({"detail": "Invalid request body"}, status_code=422)
 
 
 def connect():
@@ -53,6 +61,7 @@ from classifier import score
 
 
 class Request(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True, allow_inf_nan=False)
     message: str = Field(min_length=1, max_length=4000)
 
 
@@ -60,6 +69,6 @@ class Request(BaseModel):
 def predict(data: Request):
     value = score(data.message)
     if value is None:
-        raise HTTPException(422, "Use a longer English message.")
+        raise HTTPException(422, "No supported English words. No safety assessment was made.")
     record()
     return {"score":value}
