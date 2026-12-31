@@ -6,6 +6,15 @@ The production client calls FastAPI on its own HTTPS origin. It reads the indexe
 
 Install `requirements-api.txt`, run `python prepare_release.py ../server-release` with a new destination, then run `python -m uvicorn main:app` from that directory to preview. Deploy only that directory to the existing Vercel project. The database, client and API ship together.
 
+## Next-stage engineering plan
+
+[Engineering roadmap](ROADMAP.md) · Planned work in delivery order
+
+1. Distinguish unsupported text from a valid negative classification.
+2. Validate JSON and SQLite scorer parity before Vercel promotion.
+3. Measure false positives, unsupported messages and API latency.
+4. Collect aggregate corrections without retaining message text.
+
 ## Self-hosted service
 
 The Python classifier receives the entered message. Use fictional text only. SQLite stores daily totals for up to 31 days. It does not store individual requests or responses.
@@ -16,7 +25,7 @@ For hosting, build `Dockerfile.service` and mount a writable persistent volume a
 
 ## Legacy browser version and training notes
 
-The previous Pages link below serves the static version. It is separate from the server build.
+The former Pages address redirects to the hosted service. Run the older offline client locally from `web/`.
 
 **Local offline edition**
 
@@ -24,7 +33,7 @@ The browser and Streamlit clients evaluate the same TF-IDF logistic regression m
 
 ## Run locally
 
-Serve the browser app with `python -m http.server 8000 --directory web` or install the Python dependencies with `python -m pip install -r requirements.txt` and run `streamlit run app.py`. No environment variables are required. Run `python -m unittest` to check example predictions and empty inputs.
+Serve the browser app with `python -m http.server 8000 --directory web` or install the Python dependencies with `python -m pip install -r requirements.txt` and run `streamlit run app.py`. No environment variables are required. Run `python -m unittest test_classifier` to check example predictions and empty inputs. For the API smoke test install `python -m pip install -r requirements-api.txt httpx` and run `python test_service.py`.
 
 ## Reproduce the model
 
