@@ -12,10 +12,12 @@ The phases below are planned. Each exit check must pass before the next phase. P
 
 **Handle empty vocabulary matches**
 
-- [ ] `classifier.py` returns no score when the token vector has zero norm. Add cases for punctuation, digits, non-Latin scripts, out-of-vocabulary words and mixed case. Explain unsupported content in the UI without implying that it is safe.
-- [ ] Test the one-to-4,000-character contract in `service.py` and in the prepared release. Clear stale results on edits and timeouts. Ensure validation errors and access logs do not echo submitted text.
+- [x] `classifier.py` returns no score when the token vector has zero norm. Add cases for punctuation, digits, non-Latin scripts, out-of-vocabulary words and mixed case. Explain unsupported content in the UI without implying that it is safe.
+- [x] Test the one-to-4,000-character contract in `service.py` and in the prepared release. Clear stale results on edits and timeouts. Ensure validation errors and access logs do not echo submitted text.
 
 **Exit check** — Run `test_classifier.py` and `test_service.py` plus API cases for 4,000 and 4,001 characters. Unknown vocabulary must yield the documented 422 response, while a supported message returns a finite score.
+
+**Phase 1 verification** — Handled unsupported vocabulary and invalid input lengths. Cleared stale classification results. Source and packaged contracts, API smoke tests and live Chrome.
 
 ## Phase 2 · Production infrastructure and CI/CD
 
