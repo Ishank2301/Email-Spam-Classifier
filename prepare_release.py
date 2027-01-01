@@ -17,6 +17,11 @@ with conn:
     conn.execute("INSERT INTO model VALUES(0,?)",(model['bias'],))
     conn.execute("CREATE TABLE terms (token TEXT PRIMARY KEY, idf REAL, coefficient REAL)")
     conn.executemany("INSERT INTO terms VALUES(?,?,?)", ((word,*pair) for word,pair in model["terms"].items()))
+bias, = conn.execute("SELECT bias FROM model WHERE id=0").fetchone()
+size, coefficients = conn.execute("SELECT count(*),count(coefficient) FROM terms WHERE idf IS NOT NULL").fetchone()
+if bias != model["bias"] or not size or size != coefficients or size != len(model["terms"]):
+    raise ValueError("Incomplete model")
+(out/"manifest.json").write_text(json.dumps({"bias": bias, "vocabulary": size, "coefficients": coefficients}), encoding="utf8")
 conn.close()
 code = code[:code.index("with closing(connect()) as db, db:")] + """
 @app.get("/api/health")

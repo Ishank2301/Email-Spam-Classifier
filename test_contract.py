@@ -38,3 +38,13 @@ class ContractTests(unittest.TestCase):
                 self.assertNotIn(value, response.text)
         for value in ("HoME", "home " * 800):
             self.assertTrue(math.isfinite(post({"message": value}).json()["score"]))
+
+        from classifier import score
+        for msg in ["HOME later", "home HOME home later", "unseenxxxx", "free PRIZE"]:
+            reference = score(msg)
+            res = post({"message": msg})
+            if reference is None:
+                self.assertEqual(res.status_code, 422)
+            else:
+                self.assertAlmostEqual(reference, res.json()["score"], delta=1e-6)
+                self.assertEqual(reference >= 0.5, res.json()["score"] >= 0.5)

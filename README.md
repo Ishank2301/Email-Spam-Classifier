@@ -40,3 +40,9 @@ Serve the browser app with `python -m http.server 8000 --directory web` or insta
 Download the [UCI SMS Spam Collection ZIP](https://archive.ics.uci.edu/static/public/228/sms+spam+collection.zip) and run `python train.py path/to/archive.zip`. This deduplicates messages, stratifies an 80/20 split, trains on English word features and prints held-out metrics before writing `web/model.json`. Publish only the contents of `web/` on the `gh-pages` branch. The raw corpus is excluded.
 
 Training data adapted from Almeida, T. & Hidalgo, J. (2011), [SMS Spam Collection](https://doi.org/10.24432/C5CC84), UCI Machine Learning Repository, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+## Container release
+
+Run `docker compose --profile activity --profile immutable up --build --wait` with BuildKit. Port 8000 uses a named volume for daily counts only. Port 8001 runs a read-only indexed model with no activity storage. Both run as UID 10001. Use `python check_browser.py http://127.0.0.1:8001` with Playwright and Chrome. Stop with `docker compose --profile activity --profile immutable down`. Add `-v` only to discard a disposable test volume.
+
+Push and pull requests run CI in GitHub Actions. To publish from the default branch, protect the production environment with reviewers, set VERCEL_TOKEN as a secret and VERCEL_ORG_ID and VERCEL_PROJECT_ID as environment variables, then manually dispatch Verify release. This builds a fresh allowlisted directory and checks Vercel preview health before production. Keep the client and SQLite catalog together. If a prediction or health probe fails, use Vercel rollback to restore the previous deployment.
